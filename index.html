@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Encurtador de Links</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .logo .icon {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .logo p {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 16px;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.85rem;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus {
+      border-color: rgba(139, 92, 246, 0.6);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    input.has-prefix {
+      padding-left: 84px;
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.2);
+    }
+
+    .optional-tag {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.2);
+      color: rgba(139, 92, 246, 0.9);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+      text-transform: uppercase;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.3);
+      margin-top: 6px;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(0);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 28px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 16px;
+      padding: 20px 24px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: rgba(139, 92, 246, 0.8);
+      margin-bottom: 10px;
+    }
+
+    .result-url-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-url {
+      flex: 1;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      word-break: break-all;
+      text-decoration: none;
+    }
+
+    .result-url:hover {
+      color: #a78bfa;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      background: rgba(139, 92, 246, 0.25);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: #a78bfa;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(139, 92, 246, 0.4);
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 20px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #f87171;
+      font-size: 0.88rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.07);
+      margin: 28px 0 0;
+    }
+
+    .powered {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* ===== POP-UP ===== */
+
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .popup-overlay.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .popup {
+      background: linear-gradient(160deg, #1e1b4b, #2e1065);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 24px;
+      padding: 32px 28px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .popup-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .popup-img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      padding: 10px;
+      margin: 0 auto 16px;
+      display: block;
+    }
+
+    .popup-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .popup-price {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #4ade80;
+      margin-bottom: 4px;
+    }
+
+    .popup-shipping {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 20px;
+    }
+
+    .popup-counter-label {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .popup-counter {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #a78bfa;
+      margin-bottom: 12px;
+      line-height: 1;
+    }
+
+    .popup-counter span {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .popup-progress {
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .popup-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #8b5cf6, #6366f1);
+      border-radius: 99px;
+      transition: width 1s linear;
+    }
+
+    .popup-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      margin-bottom: 12px;
+    }
+
+    .popup-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
+    }
+
+    .popup-skip {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.25);
+      cursor: pointer;
+      background: none;
+      border: none;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    .popup-skip:hover {
+      color: rgba(255,255,255,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== ESTRUTURA ORIGINAL INTOCADA ===== -->
+  <div class="card">
+    <div class="logo">
+      <div class="icon">🔗</div>
+      <h1>Encurtador de Links</h1>
+      <p>Transforme URLs longas em links curtos</p>
+    </div>
+
+    <form id="shorten-form">
+
+      <div class="form-group">
+        <label>URL longa</label>
+        <input
+          type="url"
+          id="long-url"
+          placeholder="Cole sua URL aqui..."
+          required
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>
+          Link personalizado
+          <span class="optional-tag">opcional</span>
+        </label>
+        <div class="input-wrapper">
+          <span class="input-prefix">da.gd/</span>
+          <input
+            type="text"
+            id="custom-slug"
+            class="has-prefix"
+            placeholder="meu-link"
+            autocomplete="off"
+            maxlength="10"
+            pattern="[a-zA-Z0-9_\-]+"
+          />
+        </div>
+        <p class="hint">Máximo 10 caracteres. Letras, números, hífen e underline. Deixe em branco para gerar automaticamente.</p>
+      </div>
+
+      <button type="submit" id="submit-btn">
+        <span id="btn-text">✂️ Encurtar Link</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+
+    </form>
+
+    <div class="error-box" id="error-box"></div>
+
+    <div class="result-box" id="result-box">
+      <div class="result-label">✅ Link encurtado!</div>
+      <div class="result-url-row">
+        <a class="result-url" id="result-url" href="#" target="_blank" rel="noopener"></a>
+        <button class="copy-btn" id="copy-btn" onclick="copyLink()">Copiar</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <p class="powered">Powered by da.gd</p>
+  </div>
+
+  <!-- ===== POP-UP DE PRODUTO ===== -->
+  <div class="popup-overlay" id="popup-overlay">
+    <div class="popup">
+      <div class="popup-badge">🔥 Oferta especial</div>
+      <img
+        class="popup-img"
+        src="https://http2.mlstatic.com/D_Q_NP_2X_972763-MLA100092052679_122025-V.webp"
+        alt="M10 Bluetooth M10 Preto"
+      />
+      <div class="popup-title">M10 Bluetooth Preto<br>Sem Fio — Visor Digital</div>
+      <div class="popup-price">R$ 24,10</div>
+      <div class="popup-shipping">🚚 Frete grátis na primeira compra</div>
+
+      <div class="popup-counter-label">Redirecionando em</div>
+      <div class="popup-counter" id="popup-counter">10 <span>seg</span></div>
+      <div class="popup-progress">
+        <div class="popup-progress-bar" id="popup-progress-bar"></div>
+      </div>
+
+      <a
+        class="popup-btn"
+        id="popup-btn"
+        href="https://meli.la/32cfEBL"
+        target="_blank"
+        rel="noopener"
+        onclick="fecharPopup()"
+      >
+        🛒 Comprar agora
+      </a>
+      <button class="popup-skip" onclick="fecharPopup()">Pular anúncio</button>
+    </div>
+  </div>
+
+  <script>
+    const form      = document.getElementById('shorten-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const btnText   = document.getElementById('btn-text');
+    const spinner   = document.getElementById('spinner');
+    const resultBox = document.getElementById('result-box');
+    const resultUrl = document.getElementById('result-url');
+    const errorBox  = document.getElementById('error-box');
+
+    // Endpoint testado e confirmado agora via curl: retorna link encurtado corretamente
+    const DAGD_API = 'https://da.gd/s';
+
+    let countdownTimer = null;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const longUrl = document.getElementById('long-url').value.trim();
+      const slug    = document.getElementById('custom-slug').value.trim();
+
+      resultBox.style.display = 'none';
+      errorBox.style.display  = 'none';
+      setLoading(true);
+
+      // Pop-up abre imediatamente ao clicar
+      abrirPopup();
+
+      try {
+        const params = new URLSearchParams({ url: longUrl });
+        if (slug) params.append('shorturl', slug);
+
+        const res  = await fetch(DAGD_API + '?' + params.toString(), {
+          headers: { Accept: 'text/plain' }
+        });
+        const text = (await res.text()).trim();
+
+        if (!text) throw new Error('Resposta vazia da API.');
+
+        const lower = text.toLowerCase();
+        if (
+          lower.includes('already taken') ||
+          lower.startsWith('unknown')     ||
+          lower.startsWith('error')       ||
+          lower.includes('invalid')
+        ) {
+          throw new Error(text);
+        }
+
+        resultUrl.href        = text;
+        resultUrl.textContent = text;
+        resultBox.style.display = 'block';
+
+        const copyBtn = document.getElementById('copy-btn');
+        copyBtn.textContent = 'Copiar';
+        copyBtn.classList.remove('copied');
+
+      } catch (err) {
+        let msg = err.message || 'Erro desconhecido.';
+
+        if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed')) {
+          msg = '⚠️ Sem conexão com a API. Verifique sua internet.';
+        } else if (msg.toLowerCase().includes('already taken')) {
+          msg = '⚠️ Esse slug já está em uso. Tente outro nome personalizado.';
+        } else if (msg.toLowerCase().includes('invalid')) {
+          msg = '⚠️ URL inválida. Certifique-se de incluir https://';
+        }
+
+        errorBox.textContent   = msg;
+        errorBox.style.display = 'block';
+
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // ===== Pop-up =====
+
+    function abrirPopup() {
+      const overlay     = document.getElementById('popup-overlay');
+      const counter     = document.getElementById('popup-counter');
+      const progressBar = document.getElementById('popup-progress-bar');
+      const popupBtn    = document.getElementById('popup-btn');
+
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+
+      let seconds = 10;
+      counter.innerHTML       = seconds + ' <span>seg</span>';
+      progressBar.style.width = '100%';
+
+      if (countdownTimer) clearInterval(countdownTimer);
+
+      countdownTimer = setInterval(() => {
+        seconds--;
+        counter.innerHTML       = seconds + ' <span>seg</span>';
+        progressBar.style.width = (seconds * 10) + '%';
+
+        if (seconds <= 0) {
+          clearInterval(countdownTimer);
+          window.open(popupBtn.href, '_blank');
+          fecharPopup();
+        }
+      }, 1000);
+    }
+
+    function fecharPopup() {
+      const overlay = document.getElementById('popup-overlay');
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+    }
+
+    // ===== Funções originais =====
+
+    function setLoading(loading) {
+      submitBtn.disabled    = loading;
+      btnText.style.display = loading ? 'none'  : 'inline';
+      spinner.style.display = loading ? 'block' : 'none';
+    }
+
+    function copyLink() {
+      const url     = resultUrl.textContent;
+      const copyBtn = document.getElementById('copy-btn');
+
+      const marcarCopiado = () => {
+        copyBtn.textContent = '✓ Copiado!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copiar';
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url)
+          .then(marcarCopiado)
+          .catch(() => copiaFallback(url, marcarCopiado));
+      } else {
+        copiaFallback(url, marcarCopiado);
+      }
+    }
+
+    function copiaFallback(text, callback) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.opacity  = '0';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      callback();
+    }
+  </script>
+
+</body>
+</html>
